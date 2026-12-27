@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Paper Scissors</title>
+    <style>
+        .reset {
+            background-color: rgb(184, 84, 84);
+            height: 5vh;
+            width: 8vw;
+            box-shadow: 0 0 10px rgb(128, 111, 111);
+            color: white;
+            position: relative;
+            top: 25vh;
+            right: 4.5vw;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+
+        header {
+            height: 60px;
+            background-color: rgb(131, 15, 15);
+            color: white;
+            font-size: 2em;
+            text-align: center;
+            box-shadow: 0 0 10px red;
+        }
+
+        header nav {
+            padding: 10px;
+            word-spacing: 15vw;
+        }
+
+        .rock {
+            background-color: rgb(97, 71, 71);
+            height: 15vh;
+            width: 15vh;
+            box-shadow: 0 0 10px black;
+            border-radius: 100%;
+            color: white;
+            position: relative;
+            right: 2vw;
+            top: 5vh;
+            background-image: url("rock-emoji.jpg");
+            background-size: cover;
+            display: inline-block;
+        }
+
+        .paper {
+            background-color: white;
+            height: 15vh;
+            width: 15vh;
+            box-shadow: 0 0 10px blueviolet;
+            border-radius: 100%;
+            color: white;
+            position: relative;
+            left: 11vw;
+            top: 5vh;
+            background-image: url("paper-emoji.jpg");
+            background-size: 60%;
+            background-repeat: no-repeat;
+            background-position: center;
+            display:inline-block;
+        }
+
+        .scissors {
+            background-color: white;
+            height: 15vh;
+            width: 15vh;
+            box-shadow: 0 0 10px greenyellow;
+            border-radius: 100%;
+            color: white;
+            font-weight: bold;
+            position: relative;
+            left: 25vw;
+            top: 5vh;
+            background-image: url("scissors-emoji.jpg");
+            background-size: 80%;
+            background-repeat: no-repeat;
+            background-position: center;
+            display: inline-block;
+        }
+
+        .scoreCard{
+            display: inline-block;
+            background-color: beige;
+            height: 150px;
+            width: 200px;
+            position: relative;
+            top: 45vh;
+            right: 16vw;
+            border: 2px dashed black;
+            border-radius: 10%;
+        }
+        .js-yourResult{
+            margin: 15px;
+            display: block;
+        }
+        .js-yourChoices{
+            margin-bottom: 10px;
+            display: block;
+        }
+        .js-scoreBoard{
+            margin-bottom: 10px;
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <nav>
+            <p>Rock Paper Scissor</p>
+        </nav>
+    </header>
+
+    <button class="rock" onclick="
+        playGame('Rock');
+    "></button>
+
+    <button class="paper" onclick="
+        playGame('Paper');
+    "></button>
+
+    <button class="scissors" onclick="
+        playGame('Scissors');
+    "></button>
+
+    <button class="reset" onclick="
+        score.Win = 0;
+        score.Lose = 0;
+        score.Tie = 0;
+        localStorage.removeItem('score');
+        // alert(`Win: ${score.Win} , Lose: ${score.Lose}, Tie:  ${score.Tie}`);
+        scoreBoard();
+        yourResult('------');
+        yourChoices('__','__');
+    ">Reset Score</button>
+
+    <div class="scoreCard">
+        <div class="js-yourResult"></div>  
+        <div class="js-yourChoices"></div>
+        <div class="js-scoreBoard"></div>
+    </div>
+
+    <script>
+        let score = JSON.parse(localStorage.getItem('score'))
+            || {
+            Win: 0,
+            Lose: 0,
+            Tie: 0
+        };
+        yourResult('-------');
+        yourChoices('__','__'); 
+        scoreBoard();
+
+        document.addEventListener('keydown' , (event) => {
+            if(event.key.toLowerCase() === 'r'){
+                playGame('Rock');
+            }
+            else if(event.key.toLowerCase() === 'p'){
+                playGame('Paper');
+            }
+            else if(event.key.toLowerCase() === 's'){
+                playGame('Scissors')
+            }
+        });
+
+        function playGame(playerChoice) {
+            let computerChoice = pickComputerMove();
+            let result = '';
+            if (playerChoice === 'Scissors') {
+                if (computerChoice === 'Rock') {
+                    result = 'You Lose';
+                }
+                else if (computerChoice === 'Paper') {
+                    result = 'You Win';
+                }
+                else {
+                    result = 'Tie';
+                }
+            }
+            else if (playerChoice === 'Paper') {
+                if (computerChoice === 'Rock') {
+                    result = 'You Win';
+                }
+                else if (computerChoice === 'Paper') {
+                    result = 'Tie';
+                }
+                else {
+                    result = 'You Lose';
+                }
+            }
+            else if (playerChoice === 'Rock') {
+                if (computerChoice === 'Rock') {
+                    result = 'Tie';
+                }
+                else if (computerChoice === 'Paper') {
+                    result = 'You Lose';
+                }
+                else {
+                    result = 'You Win';
+                }
+            }
+            if (result === 'You Win') {
+                score.Win += 1;
+            }
+            else if (result === 'You Lose') {
+                score.Lose += 1;
+            }
+            else if (result === 'Tie') {
+                score.Tie += 1;
+            }
+            localStorage.setItem('score', JSON.stringify(score));
+
+            scoreBoard();
+            yourResult(result);
+            yourChoices(playerChoice, computerChoice);
+            // alert(`You picked ${playerChoice}. Computer picked ${computerChoice}. ${result}
+            // Win: ${score.Win}, Lose: ${score.Lose} , Tie: ${score.Tie}`);
+        }
+        function scoreBoard() {
+            document.querySelector('.js-scoreBoard').innerHTML =
+                `Win: ${score.Win}, Lose: ${score.Lose} , Tie: ${score.Tie}`;
+        }
+        function yourResult(result){
+            document.querySelector('.js-yourResult').innerHTML = 
+                `${result}`;
+        }
+        function yourChoices(playerChoice, computerChoice){
+            document.querySelector('.js-yourChoices').innerHTML = 
+            `Your : ${playerChoice}  <br> Computer : ${computerChoice}`;
+        }
+        function pickComputerMove() {
+            let computerChoice = '';
+            const randomNumber = Math.random();
+            if (randomNumber >= 0 && randomNumber < 1 / 3) {
+                computerChoice = 'Rock';
+            }
+            else if (randomNumber >= 1 / 3 && randomNumber < 2 / 3) {
+                computerChoice = 'Paper';
+            }
+            else if (randomNumber >= 2 / 3 && randomNumber < 1) {
+                computerChoice = 'Scissors';
+            }
+            return computerChoice;
+        }
+    </script>
+</body>
+
+</html>
